@@ -24,6 +24,19 @@ APPROACH_MOVEMENTS = {
     "W": frozenset({WEST_THROUGH, WEST_LEFT}),
 }
 
+# (approach, movement kind) -> canonical movement id. Used by the
+# protected-left layout to build one phase per movement.
+MOVEMENT_BY_APPROACH_KIND = {
+    ("N", "through"): NORTH_THROUGH,
+    ("N", "left"): NORTH_LEFT,
+    ("E", "through"): EAST_THROUGH,
+    ("E", "left"): EAST_LEFT,
+    ("S", "through"): SOUTH_THROUGH,
+    ("S", "left"): SOUTH_LEFT,
+    ("W", "through"): WEST_THROUGH,
+    ("W", "left"): WEST_LEFT,
+}
+
 # ---------------------------------------------------------------------------
 # Pedestrian crossings. Each crossing is named by the side of the intersection
 # it lies on. A phase that releases vehicles may only release the crossing(s)
@@ -48,6 +61,11 @@ class LayoutMode:
 
     MINOR_ONLY = "minor_only"
     MAIN_ROAD = "main_road"
+    # Protected left-turn: every approach's through and left movements become
+    # their own phases (8 phases for a 4-leg junction). This removes the
+    # left-turn / opposing-through conflict at the cost of twice the switching
+    # (and therefore twice the yellow+all-red clearance loss).
+    PROTECTED_LEFT = "protected_left"
 
 
 @dataclass(frozen=True)
@@ -138,6 +156,24 @@ def phase_groups(
             PhaseGroup("P_ML", main_left, crosswalk_ids=frozenset()),
             PhaseGroup(minor_first_id, minor_first, crosswalk_ids=first_crossing),
             PhaseGroup(minor_second_id, minor_second, crosswalk_ids=second_crossing),
+        )
+
+    if mode == LayoutMode.PROTECTED_LEFT:
+        # One phase per movement: through phases release the adjacent
+        # crossing (clockwise, as in minor_only); left-turn phases release no
+        # crossing (all-red for pedestrians, mirroring the main-road left).
+        return tuple(
+            PhaseGroup(
+                f"P_{approach}{'T' if kind == 'through' else 'L'}",
+                frozenset({MOVEMENT_BY_APPROACH_KIND[(approach, kind)]}),
+                crosswalk_ids=(
+                    frozenset({CROSSINGS[NEXT_SIDE_CROSSING[approach]]})
+                    if kind == "through"
+                    else frozenset()
+                ),
+            )
+            for approach in ("N", "E", "S", "W")
+            for kind in ("through", "left")
         )
 
     raise ValueError(f"unknown layout mode: {mode!r}")

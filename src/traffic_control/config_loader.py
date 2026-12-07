@@ -271,8 +271,15 @@ def _validate_layout(signal: dict[str, Any]) -> None:
     layout = signal.get("layout")
     if not isinstance(layout, dict):
         raise ConfigError("signal.layout must be a mapping")
-    if layout.get("mode") not in {"minor_only", "main_road"}:
-        raise ConfigError("signal.layout.mode must be minor_only or main_road")
+    if layout.get("mode") not in {
+        "minor_only",
+        "main_road",
+        "protected_left",
+    }:
+        raise ConfigError(
+            "signal.layout.mode must be minor_only, main_road or "
+            "protected_left"
+        )
     if layout.get("mode") == "main_road" and layout.get(
         "main_road_direction"
     ) not in {"NS", "EW"}:
