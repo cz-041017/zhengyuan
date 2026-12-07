@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from traffic_control.degradation import DegradationController
+from traffic_control.dynamic_phasing import DynamicPhasingConfig
 from traffic_control.feedback import FeedbackMonitor
 from traffic_control.models import (
     SIM_ALL_RED_S,
@@ -50,6 +51,17 @@ def build_machine_config(config: dict[str, Any]) -> MachineConfig:
         pedestrian_max_red_s=pedestrian.get("max_red_s", 150.0),
         pedestrian_min_green_s=float(pedestrian.get("min_green_s", 12.0)),
         data_gap_s=config.get("runtime", {}).get("data_gap_s", 6.0),
+    )
+
+
+def build_dynamic_phasing_config(config: dict[str, Any]) -> DynamicPhasingConfig:
+    """Build the dynamic phase-composition parameters (optional section)."""
+    section = config.get("dynamic_phasing") or {}
+    return DynamicPhasingConfig(
+        enabled=section.get("enabled", True),
+        split_ratio=section.get("split_ratio", 2.0),
+        min_diff=section.get("min_diff", 1),
+        rejudge_cycles=section.get("rejudge_cycles", 2),
     )
 
 

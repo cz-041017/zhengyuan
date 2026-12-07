@@ -5,6 +5,7 @@ from typing import Any
 
 import yaml
 
+from traffic_control.dynamic_phasing import DynamicPhasingConfig
 from traffic_control.models import SIM_MIN_GREEN_S
 from traffic_control.scoring import ScoreConfig
 
@@ -255,6 +256,8 @@ def validate_config(config: dict[str, Any]) -> None:
 
     _validate_green_wave(config["green_wave"])
 
+    _validate_dynamic_phasing(config)
+
     safety = config["safety"]
     safety_flags = (
         "require_config_validation",
@@ -423,3 +426,27 @@ def _require_non_negative_number(value: Any, field_name: str) -> None:
         or value < 0
     ):
         raise ConfigError(f"{field_name} must be a non-negative number")
+
+
+def _validate_dynamic_phasing(config: dict[str, Any]) -> None:
+    """Optional ``dynamic_phasing`` section; missing means disabled defaults.
+
+    Reuses ``DynamicPhasingConfig`` so an invalid value is rejected at
+    config-load time before the runtime is assembled.
+    """
+    section = config.get("dynamic_phasing")
+    if section is None:
+        return
+    if not isinstance(section, dict):
+        raise ConfigError("dynamic_phasing section must be a mapping")
+    if not isinstance(section.get("enabled", True), bool):
+        raise ConfigError("dynamic_phasing.enabled must be a boolean")
+    try:
+        DynamicPhasingConfig(
+            enabled=section.get("enabled", True),
+            split_ratio=section.get("split_ratio", 2.0),
+            min_diff=section.get("min_diff", 1),
+            rejudge_cycles=section.get("rejudge_cycles", 2),
+        )
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
