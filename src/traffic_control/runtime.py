@@ -58,7 +58,7 @@ def build_dynamic_phasing_config(config: dict[str, Any]) -> DynamicPhasingConfig
     """Build the dynamic phase-composition parameters (optional section)."""
     section = config.get("dynamic_phasing") or {}
     return DynamicPhasingConfig(
-        enabled=section.get("enabled", True),
+        enabled=section.get("enabled", False),
         split_ratio=section.get("split_ratio", 2.0),
         min_diff=section.get("min_diff", 1),
         rejudge_cycles=section.get("rejudge_cycles", 2),

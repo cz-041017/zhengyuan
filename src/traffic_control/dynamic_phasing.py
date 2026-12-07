@@ -48,7 +48,7 @@ ALL_MOVEMENTS = (
 class DynamicPhasingConfig:
     """可调参数：动态组合（相对不均衡度 + 重判周期）。"""
 
-    enabled: bool = True
+    enabled: bool = False
     split_ratio: float = 2.0   # max/min >= split_ratio 判失衡
     min_diff: int = 1          # 至少差几辆才拆（防空相位瞎折腾）
     rejudge_cycles: int = 2    # 每 N 个信号周期重判一次结构

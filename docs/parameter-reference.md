@@ -139,7 +139,7 @@
 
 | 参数 | 默认 | 含义 | 调参建议 |
 |---|---|---|---|
-| `dynamic_phasing.enabled` | true | 是否启用动态组合（绿波路段强制忽略） | 非绿波路口开启 |
+| `dynamic_phasing.enabled` | false | 是否启用动态组合（绿波路段强制忽略） | 探索中默认关，实验时显式 `true` |
 | `dynamic_phasing.split_ratio` | 2.0 | 同轴直行/左转失衡倍数（`max/min >= split_ratio` 判失衡） | 越大越保守（更难拆分） |
 | `dynamic_phasing.min_diff` | 1 | 至少差几辆才拆（防空相位瞎折腾） | 低流量县可调大到 2~3 防抖 |
 | `dynamic_phasing.rejudge_cycles` | 2 | 每 N 个信号周期重判一次结构 | 越大结构越稳、切换损失越小，但响应越慢 |
